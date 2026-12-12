@@ -1,6 +1,6 @@
 """
-ЗВЕЗДА — Бездомный кот находит на крыше упавшую звезду, но она гаснет
-без неба; кот подбрасывает её обратно — и небо отвечает ему звездопадом.
+STAR — A stray cat finds a fallen star on a rooftop. As its glow fades,
+the cat tosses it back into the sky and a shower of stars lights up the night.
 
 Format: 23 s, 16:9, sweetie16, cozy lofi 80 bpm (Cmaj7-Am7-Dm7-G7).
 Key image: the cat tossing the star back up into the sky.
@@ -106,7 +106,7 @@ def roof_alone(c, x):
     if 0 < k and t < 4.3:
         out = seg(t, 3.6, 4.3)
         col = ramp(["navy", "blue", "sky", "white"], k * (1 - out))
-        c.text("ЗВЕЗДА", W // 2, 44, col, align="center", scale=3, shadow="black")
+        c.text("STAR", W // 2, 44, col, align="center", scale=3, shadow="black")
 
 
 @mv.scene(4.0)
@@ -202,7 +202,7 @@ def shower(c, x):
             c.px(hx, hy, "white")
     draw_cat(c, 177, t)
     if t > 2.6:
-        c.text("КОНЕЦ", W // 2, 70, ramp(["navy", "sky", "white"], seg(t, 2.6, 3.2)),
+        c.text("THE END", W // 2, 70, ramp(["navy", "sky", "white"], seg(t, 2.6, 3.2)),
                align="center", scale=2, shadow="black")
 
 

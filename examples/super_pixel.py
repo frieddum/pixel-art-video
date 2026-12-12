@@ -1,5 +1,5 @@
 """
-СУПЕР ПИКСЕЛЬ — original platformer-style short (NES-era look, not a copy of any game).
+SUPER PIXEL — an original platformer short with an NES-era look.
 
 Logline: A tiny runner speeds through World 1-1, misjudges a pit and loses a
 life — then on the second try grabs a star, becomes unstoppable and reaches the flag.
@@ -15,7 +15,7 @@ Beats:
   4 card2   2s  WORLD 1-1, lives x2                               (stakes)
   5 run2   12s  star block -> invincible, kick beetle, big jump, flagpole (climax)
   6 clear   6s  fireworks, time bonus counts into score           (payoff)
-Run:  python film.py preview|stills 1,5,9|render|gif|wav [out_dir]
+Run:  python super_pixel.py preview|stills 1,5,9|render|gif|wav [out_dir]
 """
 import math
 import os
@@ -208,8 +208,8 @@ def score_at(T):
 
 def hud(c, T, timer):
     s, k = score_at(T)
-    cols = [(14, "ПИКСЕЛЬ", f"{s:06d}"), (110, "МОНЕТЫ", f"X{k:02d}"),
-            (190, "МИР", "1-1"), (260, "ВРЕМЯ", f"{int(timer):03d}" if timer is not None else "")]
+    cols = [(14, "PIXEL", f"{s:06d}"), (110, "COINS", f"X{k:02d}"),
+            (190, "WORLD", "1-1"), (260, "TIME", f"{int(timer):03d}" if timer is not None else "")]
     for x, lab, val in cols:
         c.text(lab, x, 6, "white", shadow="black")
         c.text(val, x, 16, "white", shadow="black")
@@ -241,11 +241,11 @@ def title(c, x):
     c.rect(60, 34, 200, 2, "peach"); c.rect(60, 96, 200, 2, "brown")
     for px_, py_ in ((63, 37), (255, 37), (63, 93), (255, 93)):
         c.rect(px_, py_, 2, 2, "brown")
-    c.text("СУПЕР", W // 2, 40, "white", align="center", scale=2, shadow="brown")
-    c.text("ПИКСЕЛЬ", W // 2, 62, "yellow", align="center", scale=3, outline="black")
+    c.text("SUPER", W // 2, 40, "white", align="center", scale=2, shadow="brown")
+    c.text("PIXEL", W // 2, 62, "yellow", align="center", scale=3, outline="black")
     pressed = t > 2.8
     if (int(t * 2.5) % 2 == 0 and not pressed) or (pressed and int(t * 12) % 2 == 0):
-        c.text("НАЖМИ СТАРТ", W // 2, 112, "white", align="center", shadow="black")
+        c.text("PRESS START", W // 2, 112, "white", align="center", shadow="black")
     draw_hero(c, 60, G, STAND)
     bx = 250 + pingpong(t, 3.0) * 40
     c.blit_center(anim_frame(BEETLE, t, 6), bx, G)
@@ -254,7 +254,7 @@ def title(c, x):
 def world_card(lives):
     def card(c, x):
         c.clear("black")
-        c.text("МИР 1-1", W // 2, 70, "white", align="center", scale=2)
+        c.text("WORLD 1-1", W // 2, 70, "white", align="center", scale=2)
         c.blit_center(STAND, 140, 118)
         c.text(f"X  {lives}", 156, 104, "white", scale=2)
     return card
@@ -411,9 +411,9 @@ def clear_(c, x):
                                         (215, 62, "pink"))):
         firework(c, fx, fy, seg(t, 1.0 + i * .55, 1.9 + i * .55), col)
     if t > .5:
-        c.text("УРОВЕНЬ ПРОЙДЕН!", 110, 70, "white", align="center", outline="black", scale=1)
+        c.text("LEVEL CLEAR!", 110, 70, "white", align="center", outline="black", scale=1)
     if t > 3.4:
-        c.text("СПАСИБО ЗА ИГРУ!", 110, 86, ramp(["blue", "white"], seg(t, 3.4, 3.8)),
+        c.text("THANKS FOR PLAYING!", 110, 86, ramp(["blue", "white"], seg(t, 3.4, 3.8)),
                align="center", outline="black")
     timer = TIME_LEFT * (1 - seg(t, .8, 2.8))
     hud(c, x.T, timer)

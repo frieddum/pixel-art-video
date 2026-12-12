@@ -1,145 +1,165 @@
-# Как придумывать сюжеты для пиксель-арт роликов
+# Story ideas for pixel-art videos
 
-Короткий пиксельный ролик — это не мини-фильм с диалогами, а **одна ясная эмоция,
-рассказанная картинками, светом и звуком**. Героев мало, пикселей мало, времени мало,
-поэтому история должна держаться на одном действии и одном финальном образе.
+Build the short around **one feeling the viewer can see and hear**. With a
+small cast, a few pixels and little time, one decisive action and a memorable
+last image can carry the whole story.
 
-## Содержание
-1. Форматы и сколько истории в них помещается
-2. Конвейер: от зерна к списку кадров
-3. Шаблоны структуры по длительности
-4. Генератор идей (таблицы)
-5. Как рассказывать без слов
-6. Типовые ошибки
-7. Формат выдачи сюжета пользователю
+## Contents
 
----
+1. Choose a format
+2. Turn a starting idea into a shot list
+3. Match the structure to the duration
+4. Mix and match story ideas
+5. Tell the story without dialogue
+6. Check for common problems
+7. Present the plan
 
-## 1. Форматы
+## 1. Choose a format
 
-| Формат | Длина | Сцен | Что внутри |
+| Format | Duration | Scenes | What fits |
 |---|---|---|---|
-| Луп (lofi-фон, живые обои) | 4–20 с | 1 | Состояние, а не событие. Всё движется циклично, последний кадр = первый. |
-| Микро-история | 15–40 с | 3–5 | Одно событие и его последствие. Классика для Shorts/Reels. |
-| Короткий фильм | 45–120 с | 6–12 | Полная дуга: желание → препятствие → выбор → изменение. |
-| Трейлер/интро | 10–30 с | 4–8 коротких | Обещание мира, а не история. Кульминация = название. |
+| Loop, lo-fi backdrop or live wallpaper | 4–20 s | 1 | Sustain a mood with repeating movements. The last frame should flow into the first. |
+| Micro-story | 15–40 s | 3–5 | One event and its consequence. A good fit for Shorts or Reels. |
+| Short film | 45–120 s | 6–12 | A full arc from desire through obstacle and choice to change. |
+| Trailer or intro | 10–30 s | 4–8 brief shots | Give a glimpse of the world. Build to the title reveal. |
 
-Вертикаль 9:16 (Shorts/Reels/TikTok): крупнее герой, одна точка интереса по центру,
-хук в первые 1–2 секунды, текст не у самых краёв.
+For a vertical 9:16 clip on Shorts, Reels or TikTok, make the character larger,
+center one point of interest, catch the eye in the first 1–2 seconds and keep
+text away from the edges.
 
-## 2. Конвейер
+## 2. Turn a starting idea into a shot list
 
-1. **Зерно.** Что угодно: слово, настроение, место, «кот и дождь». Если пользователь
-   ничего не дал — предложи 3 разные идеи (разные жанры/настроения) и дай выбрать,
-   или выбери сам, если он просил «придумай сам».
-2. **Логлайн (1 предложение).** Формула: *Когда [герой с желанием] сталкивается с
-   [препятствием], он [действие], и [что меняется]*.
-   Пример: «Когда шторм гасит маяк, старый смотритель поднимается наверх с фонарём,
-   чтобы лодка не разбилась о скалы».
-3. **Главный образ.** Один кадр, ради которого снят ролик (скриншот для превью).
-   В «Маяке» — поднятый фонарь и вспыхнувшая лампа. Всё остальное подводит к нему.
-4. **Цветовой сценарий.** Эмоциональная дуга, выраженная палитрой:
-   холодно→тепло (надежда), тепло→холодно (утрата), монохром→цвет (пробуждение).
-5. **Биты** (таблица из раздела 3) — у каждой сцены должно **что-то измениться**
-   (свет, положение, состояние героя, погода). Сцена без изменения — лишняя.
-6. **Список кадров**: сцена | длительность | что видно (план: общий/средний/крупный) |
-   что движется | звук/sfx | переход. Это прямое ТЗ для кода.
-7. **Звук как половина истории**: гром, шаги, щелчок, пауза перед кульминацией,
-   мелодия, которая в финале становится мажорной.
+1. **Start small.** A word, a mood, a place or “a cat in the rain” is enough.
+   If the user has no starting idea and wants to choose, offer three ideas
+   in different genres or moods. If they leave the choice to you, pick one.
+2. **Write a one-sentence logline.** Give the character a goal, put something
+   in the way and show how their response changes the outcome. For example,
+   “When a storm puts out the lighthouse lamp, the old keeper climbs the tower
+   with a lantern to save a boat from the rocks.”
+3. **Choose the defining image.** Which frame would you use for the thumbnail?
+   In *Lighthouse*, the keeper raises the lantern and the beacon flares back
+   to life. Every earlier shot builds toward that moment.
+4. **Plan the colors.** Shift from cool to warm for hope, warm to cool for
+   loss, or monochrome to full color for an awakening.
+5. **Map the beats.** Use the timing guide below. Each scene should change
+   the light, a character's position or state, the weather or something else
+   the audience can see. Cut scenes that leave everything unchanged.
+6. **List the shots.** For each one, record the scene, duration, visible
+   action, framing (wide, medium or close), movement, sound and transition.
+   Use this list to write the scene functions.
+7. **Plan the sound.** Thunder, footsteps, a click or a pause before the
+   climax can tell part of the story. Try shifting the melody into a major
+   key as the ending lands.
 
-## 3. Шаблоны структуры
+## 3. Match the structure to the duration
 
-**Луп (1 сцена, 8–16 с):** фон + 3–5 циклических движений с разными периодами,
-которые все делят длительность лупа нацело (дождь, мерцание окна, пар от чая,
-моргание персонажа, облака). Маленькое «событие» раз за цикл (кот дёрнул ухом,
-пролетела птица) — держит внимание.
+### Loop, one scene lasting 8–16 seconds
 
-**Микро-история 20–30 с (5 битов):**
-| Бит | Доля | Задача |
+Give the background three to five motions with different periods. Each period
+should divide the loop duration evenly. Try rain, a flickering window, steam
+above a cup, a character blinking or passing clouds. Add a small event once
+per cycle, such as a cat flicking an ear or a bird flying past.
+
+### Micro-story, five beats in 20–30 seconds
+
+| Beat | Portion | Aim |
 |---|---|---|
-| Хук | 0–10% | Необычная картинка или движение с первого кадра. Название можно здесь. |
-| Завязка | 10–35% | Мир и желание героя: что для него важно. |
-| Поворот | 35–55% | Что-то ломается/появляется. Резкая смена света или звука. |
-| Кульминация | 55–80% | Действие героя. Самый яркий кадр ролика. |
-| Развязка | 80–100% | Тихий финальный образ-ответ. Можно «КОНЕЦ» / название. |
+| Hook | 0–10% | Start with an unusual image or movement. The title can appear here. |
+| Setup | 10–35% | Establish the world and what the character cares about. |
+| Turn | 35–55% | Something breaks or appears. Change the light or sound abruptly. |
+| Climax | 55–80% | Show the character taking action in the brightest shot. |
+| Payoff | 80–100% | Let a quiet image answer the opening. Optionally add the title or “THE END.” |
 
-**Короткий фильм 60–90 с:** добавь «попытку, которая не удалась» перед кульминацией
-(правило трёх: попытка 1 — провал, 2 — почти, 3 — успех) и «цену» победы.
+### Short film, 60–90 seconds
 
-## 4. Генератор идей
+Give the character a failed attempt before the climax. Try three attempts in
+which the first fails, the second nearly works and the third succeeds. Show
+what the character had to give up to win.
 
-Возьми по одному из каждой колонки, затем спроси себя «какой один образ?».
+## 4. Mix and match story ideas
 
-| Герой | Место | Катализатор | Финал |
+Choose an item from each column. Ask which single image the viewer will
+remember.
+
+| Character | Setting | Catalyst | Ending |
 |---|---|---|---|
-| смотритель маяка | маяк в шторм | погас свет | свет возвращается иным |
-| маленький робот | свалка под звёздами | находка (семя, письмо, щенок) | робот отдаёт находку |
-| кот | крыша ночного города | упала звезда | кот засыпает рядом с ней |
-| старуха-садовница | сад на астероиде | первый снег | сад цветёт зимой |
-| курьер-лягушка | неоновый город, дождь | последняя посылка | адресат — он сам |
-| рыцарь без доспехов | пиксельный лес | дракон оказывается ребёнком | обмен ролями |
-| призрак | пустой дом | в дом въезжает семья | призрак учится быть заметным |
-| рыбак | замёрзшее озеро | из лунки светится | он отпускает улов |
-| пилот дирижабля | над облаками | кончается топливо | посадка на кита |
-| девочка с фонариком | подвал / пещера | тени оживают | тени — её друзья |
-| снеговик | двор весной | солнце | превращается в ручей и цветок |
-| последний пиксель | экран старой консоли | выключают питание | кадр гаснет точкой |
+| Lighthouse keeper | Lighthouse in a storm | The light goes out | The light returns in a different form |
+| Tiny robot | Junkyard under the stars | A seed, letter or stray puppy turns up | The robot gives the discovery away |
+| Cat | City rooftop at night | A star falls | The cat falls asleep beside it |
+| Elderly gardener | Garden on an asteroid | The first snow falls | The garden blooms in winter |
+| Frog courier | Neon city in the rain | One parcel remains | The parcel is addressed to the courier |
+| Knight without armor | Pixel forest | The dragon turns out to be a child | They swap roles |
+| Ghost | Empty house | A family moves in | The ghost learns to make itself seen |
+| Fisher | Frozen lake | Something shines beneath a hole in the ice | The fisher lets the catch go |
+| Airship pilot | Above the clouds | Fuel runs out | The airship lands on a whale |
+| Girl with a flashlight | Basement or cave | The shadows come alive | The shadows become her friends |
+| Snowman | Courtyard in spring | The sun comes out | The melting snow feeds a stream and a flower |
+| Last pixel | Old console screen | Someone switches off the power | The picture shrinks to a dot and fades |
 
-**Жанр → палитра → музыка:**
-| Жанр/настроение | Палитра | Музыка |
+### Match the palette and music to the mood
+
+| Genre or mood | Palette | Music |
 |---|---|---|
-| уютный lofi | sweetie16 / slso8 | 70–85 bpm, мажор-септаккорды, арпеджио, без барабанов или мягкие h |
-| меланхолия, ночь | nyx8 / pico8 тёмные | 70–90 bpm, минор Am–F–C–G, треугольный бас |
-| приключение | endesga32 / pico8 | 130–150 bpm, C–G–Am–F, квадрат 12.5%, k/s барабаны |
-| хоррор/тайна | nyx8 / gameboy | 60–80 bpm, долгие низкие ноты, heartbeat, тишина |
-| ретро-игра, комедия | pico8 / gameboy | 140–170 bpm, быстрые арпеджио, sfx jump/coin |
-| научная фантастика | endesga32 (cyan/magenta) | 100–120 bpm, saw-арпеджио, hum-эмбиент |
+| Cozy lo-fi | `sweetie16` or `slso8` | 70–85 bpm, major sevenths and arpeggios. Omit drums or add soft hi-hats (`h`). |
+| Melancholy night | `nyx8` or dark `pico8` colors | 70–90 bpm, Am–F–C–G in a minor key, triangle-wave bass |
+| Adventure | `endesga32` or `pico8` | 130–150 bpm, C–G–Am–F, 12.5% square-wave duty cycle, kick and snare (`k` and `s`) |
+| Horror or mystery | `nyx8` or `gameboy` | 60–80 bpm, sustained low notes, `heartbeat` and silence |
+| Retro game or comedy | `pico8` or `gameboy` | 140–170 bpm, quick arpeggios, `jump` and `coin` effects |
+| Science fiction | Cyan and magenta in `endesga32` | 100–120 bpm, sawtooth arpeggios, `hum` ambience |
 
-**Типы поворотов**, когда нужен «твист»: смена масштаба (огромное оказалось
-крошечным), раскрытие (враг — ребёнок, монстр — тень друга), обмен ролями,
-кольцо (финал повторяет начало, но с изменением), горько-сладкий (цель достигнута
-ценой).
+For a twist, pull back to reveal the huge object is tiny. Reveal that a
+monster is a friend's shadow, swap the characters' roles, return to a changed
+version of the opening image or let the hero pay a price for success.
 
-## 5. Как рассказывать без слов (главное для пиксель-арта)
+## 5. Tell the story without dialogue
 
-- **Силуэт важнее деталей.** На 320×180 лицо — это 2–4 пикселя. Эмоцию показывает
-  поза, движение и свет, а не мимика. Для эмоций — отдельный крупный план (sprite.scaled(3)).
-- **Свет = сюжет.** Погас/загорелся свет — самое читаемое событие в пиксель-арте.
-  Используй `night()` с источниками света, `glow()`, вспышки `fade(..., "white")`.
-- **Контраст масштаба:** маленький герой в большом мире = одиночество/путь.
-- **Цвет как дуга:** первая и последняя сцена должны отличаться палитрой.
-- **Причина и следствие в одном кадре** — зритель не должен догадываться.
-- **Повтор с вариацией:** один и тот же кадр в начале и конце, но изменённый.
-- **Звук ведёт:** звук события на 2–4 кадра раньше картинки ощущается «сочнее».
-- **Текст — минимум:** название, 1–2 субтитра, «КОНЕЦ». Шрифт — только заглавные,
-  7 px высотой; строка ≤ 40 символов на 320 px ширины.
+- **Test the silhouette.** On a 320×180 canvas a face may span only 2–4 pixels.
+  Convey emotion through posture, movement and light. For a facial reaction,
+  cut to a close-up using `sprite.scaled(3)`.
+- **Let light signal change.** A lamp going out or flicking on reads instantly.
+  Try `night()` with light sources, `glow()` and flashes of `fade(k, "white")`.
+- **Play with scale.** A tiny figure in a vast landscape suggests solitude or
+  a long journey.
+- **Use color to show the arc.** In a story, let the final scene's colors
+  differ from the opening palette.
+- **Show cause and effect together.** Keep both visible in one shot.
+- **Repeat with a difference.** Revisit the opening composition after the
+  character has changed it.
+- **Let sound lead.** Try starting an effect 2–4 frames before the visible event.
+- **Keep text short.** A title, one or two captions and “THE END” are plenty.
+  The font uses 7-pixel uppercase letters. Aim for at most 40 characters per
+  line on a 320-pixel canvas at scale 1. Check scaled text with `text_width`.
 
-**«В стиле известной игры»** (Марио, Зельда, Тетрис…): бери жанр и его
-узнаваемые механики — платформы, блоки с бонусами, монеты, HUD со счётом, экран
-«МИР 1-1», флаг в конце уровня, — но персонажей, их спрайты и музыку делай
-своими. Для игровых роликов хорошо работает сюжет «попытка → провал → потеря
-жизни → вторая попытка с бонусом → победа» (пример: `examples/super_pixel.py`).
+### When a game is the reference
 
-## 6. Типовые ошибки
+If the user mentions a game such as Mario, Zelda or Tetris, build on familiar
+genre conventions. Platforms, bonus blocks, coins, a score display, a
+“WORLD 1-1” card or a finish flag can establish the setting. Create original
+characters, sprites and music. In `examples/super_pixel.py` the runner fails,
+loses a life, finds a power-up on the second attempt and wins.
 
-- Больше двух персонажей в микро-истории.
-- События, которые происходят «за кадром» или объясняются текстом.
-- Сцена дольше 6–8 с без изменений (кроме лупа).
-- Слишком мелкий главный объект (меньше ~20 px в общем плане).
-- Нет «воздуха» после кульминации — развязке нужно 3–6 с тишины.
-- Идеи, требующие сложной анимации (драки, танцы, мимика) — переформулируй через
-  свет, погоду, предметы и простые действия (идёт, поднимает, смотрит, падает).
+## 6. Check for common problems
 
-## 7. Формат выдачи сюжета
+- Keep micro-stories to one or two characters.
+- Show the key event on screen. Avoid explaining it with captions.
+- Outside a loop, trim shots that go 6–8 seconds without a change.
+- Check whether a subject smaller than about 20 pixels still reads in a wide shot.
+- Leave 3–6 seconds of quiet after the climax.
+- Simplify elaborate fights, dances or facial acting. Use weather, light,
+  props and actions such as walking, lifting, looking or falling.
 
-Перед кодом покажи пользователю коротко:
+## 7. Present the plan
 
-```
-НАЗВАНИЕ — логлайн в одно предложение.
-Формат: 30 с, 16:9, палитра pico8, музыка: минор 84 bpm, дождь.
-Главный образ: ...
-| # | Сцена | Длит. | Что видим | Движение | Звук |
+Keep the story pitch brief. A plan for a 30-second clip might look like this.
+
+```markdown
+TITLE — One-sentence logline.
+30 seconds, 16:9, pico8 palette, a minor-key theme at 84 bpm and rain.
+Key image — [Describe the defining frame.]
+
+| # | Scene | Duration | Framing and action | Movement | Sound |
 |---|---|---|---|---|---|
 ```
-Если пользователь просил «сразу видео» — не жди подтверждения, делай и покажи
-сюжет вместе с результатом.
+
+If the user wants the finished video right away, proceed without waiting for
+approval and include the story with the finished clip.

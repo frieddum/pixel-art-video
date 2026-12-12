@@ -1,5 +1,5 @@
 """
-МАЯК — reference short film for the pixel-art-video skill (~26 s, 16:9).
+LIGHTHOUSE — reference short film for the pixel-art-video skill (27 s, 16:9).
 
 Logline: A storm kills the lighthouse lamp while a small boat is heading for
 the rocks; the old keeper climbs up with a hand lantern and relights it.
@@ -121,7 +121,7 @@ def night_sea(c, x):
     k = seg(t, 1.2, 2.4)  # title fades in by stepping through a palette ramp
     if k > 0 and t < 5.2:
         col = ramp(["darkblue", "indigo", "lightgray", "white"], k)
-        c.text("МАЯК", 110, 60, col, align="center", scale=3, shadow="black")
+        c.text("LIGHTHOUSE", 110, 60, col, align="center", scale=3, shadow="black")
 
 
 @mv.scene(5.0)
@@ -243,7 +243,7 @@ def dawn(c, x):
         c.px(gx - 1, gy - wing, "black"); c.px(gx + 1, gy - wing, "black")
         c.px(gx - 2, gy - 1 + wing, "black"); c.px(gx + 2, gy - 1 + wing, "black")
     if t > 2.5:
-        c.text("КОНЕЦ", W // 2, 150, "white", align="center", scale=2, shadow="darkpurple")
+        c.text("THE END", W // 2, 150, "white", align="center", scale=2, shadow="darkpurple")
 
 
 # ---------------------------------------------------------------- sound

@@ -1,124 +1,243 @@
-# pixelvid — шпаргалка по API
+# pixelvid API quick reference
+
+The snippets below share a Python session. Run the setup first. The timeline
+and soundtrack examples form a small movie. The drawing examples use a
+separate canvas so you can try each operation before adding it to a scene.
 
 ```python
-import os, sys
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/pixel-art-video/scripts"))  # или путь к scripts/ этого скилла
+import os
+import sys
+
+scripts = os.environ.get("PIXELVID_DIR") or "~/.claude/skills/pixel-art-video/scripts"
+sys.path.insert(0, os.path.expanduser(scripts))
 from pixelvid import *
 ```
-Цвет везде: индекс палитры (`8`), имя (`"red"`), `"#ff8800"`, или `(r, g, b)`.
-Всё рисование — чистая функция времени (кадр можно отрендерить в любом порядке).
 
-## Movie — таймлайн
+For drawing operations, a color can be a palette index (`8`), a name (`"red"`),
+a hex string (`"#ff8800"`) or an RGB tuple (`(255, 136, 0)`). Make each frame
+a function of time and use fixed seeds to render frames in any order.
+
+## Movie timeline
+
 ```python
-mv = Movie(w=320, h=180, fps=24, scale=4, pal="pico8", strict_palette=False)  # также ставит палитру по умолчанию для спрайтов
+mv = Movie(w=320, h=180, fps=24, scale=4, pal="pico8", strict_palette=False)
 
-@mv.scene(dur, name=None, fade_in=0, fade_out=0, fade_col="black")
-def scene(c, x): ...        # c: Canvas; x.t сек в сцене, x.p 0..1, x.dur, x.T глобальное, x.f кадр
-mv.add(fn, dur, ...)          # то же без декоратора (удобно для цикла сцен)
-mv.scene_start("name")        # секунда начала сцены (для синхронизации звука)
-mv.duration
-mv.overlay(fn)                # fn(c, T) поверх всех сцен
-mv.subtitle(text, start, end, col="white", bg="black", typing=True, cps=24, y=None)
+@mv.scene(4.0, name="storm", fade_in=0.4, fade_out=0, fade_col="black")
+def storm(c, x):
+    c.clear("darkblue")
+    rain(c, x.t, "lightgray", n=75)
+    if 1 <= x.t < 1.15:
+        c.fade(1 - (x.t - 1) / 0.15, "white")
+
+def dawn(c, x):
+    c.vgradient(0, c.h, ["pink", "orange", "yellow"])
+    sea(c, 115, x.t, "blue", light="white")
+
+mv.add(dawn, 3.0, name="dawn", fade_out=0.5)
+dawn_start = mv.scene_start("dawn")
+duration = mv.duration
+
+@mv.overlay
+def caption_bar(c, T):
+    if T < 0.5:
+        c.text("STORM", c.w // 2, 20, "white", align="center")
+
+mv.subtitle("DAWN", dawn_start, duration - 0.5, col="white", bg="black",
+            typing=True, cps=24, y=None)
 mv.letterbox(bar=14, col="black", start=0, end=None)
-mv.scanlines(0.18)            # CRT-строки на выходном разрешении
-mv.stills([t1, t2, ...], "sheet.png", cols=3)   # contact sheet для ревью
-mv.still(T, "frame.png")
-mv.render("out.mp4", audio=song, crf=16)        # .gif тоже можно
-main(mv, audio=song_or_fn)    # CLI: preview | stills 1,5,9 | render | gif | wav [out_dir]
+mv.scanlines(0.18)
 ```
 
-## Canvas — рисование (холст низкого разрешения)
-```python
-c.clear(col); c.px(x, y, col)
-c.rect(x, y, w, h, col, fill=True); c.line(x0, y0, x1, y1, col, width=1)
-c.circ(cx, cy, r, col, fill=True); c.ellipse(cx, cy, rx, ry, col); c.poly(pts, col)
-c.blit(sprite, x, y, flip=False); c.blit_center(sprite, cx, bottom_y, flip=False)
-c.text(s, x, y, col, align="left|center|right", scale=1, shadow=None, outline=None)
-# маски и дизеринг
-m = c.mask_poly(pts) | c.mask_circle(cx, cy, r) | c.mask_rect(x, y, w, h)
-c.dither_fill(mask, col, level)          # «полупрозрачность» 0..1 (или массив HxW)
-c.dither_rect(x, y, w, h, col, level)
-c.vgradient(y0, y1, [cols...])           # небо, дизер между полосами
-c.glow(cx, cy, r, col, strength=.5)      # ореол
-c.night(amount=.8, lights=[(x, y, r)])   # ночь + зоны света
-c.tint_area(mask, factor=.6, tint=(0,0,0), level=1)   # тень/подсветка области
-c.reflect(y_line, t, amp=1)              # отражение в воде (вызывать после всего верхнего)
-c.fade(level, col)                       # дизер-затемнение (переходы, вспышки)
-c.iris(cx, cy, r, col)                   # диафрагма
-c.shift(dx, dy)                          # тряска камеры
-c.quantize()                             # привести к палитре
-```
+- `c` is the low-resolution `Canvas`. Creating a movie also sets the default
+  palette for sprites.
+- `x.t` measures seconds within the scene, `x.p` is progress from 0 to 1,
+  `x.dur` is scene duration and `x.f` is the local frame number.
+- `x.T` measures seconds from the start of the movie. Overlays receive this
+  global time directly as `T`.
+- Use `mv.add` to register scenes without a decorator, for example in a loop.
+  Use `mv.scene_start` to synchronize sound. Scanlines are applied at output
+  resolution.
 
-## Спрайты
+## Sprites
+
 ```python
-S = Sprite.from_ascii("""
+sprite = Sprite.from_ascii("""
 ..00..
 .0880.
-""", legend={"0": "black", "8": "red"})   # без legend: символы 0-9a-v = индексы палитры; '.' прозрачно
-S.flipped(); S.vflipped(); S.scaled(2); S.outlined("black"); S.silhouette("black")
-S.recolored({"red": "blue"}); S.squashed(.2)  # сжатие(+)/растяжение(-); S.w; S.h
-hero = humanoid(hair=, skin=, eye=, coat=, coat_shade=, pants=, pants_back=, boots=, outline=, hood=False)
-hero["walk"] (4 кадра), hero["idle"] (моргание), hero["hand"] = (x, y) точка руки
-anim_frame(frames, t, fps=8, loop=True)
-```
-Свои спрайты рисуй ASCII-сеткой: 8–16 px для предметов, 12–24 px для персонажей,
-2–4 кадра на анимацию. Всегда проверяй их на contact sheet.
+""", legend={"0": "black", "8": "red"})
+left = sprite.flipped()
+inverted = sprite.vflipped()
+large = sprite.scaled(2)
+outline = sprite.outlined("black")
+shadow = sprite.silhouette("black")
+blue = sprite.recolored({"red": "blue"})
+compressed = sprite.squashed(0.2)
+size = (sprite.w, sprite.h)
 
-## Процедурные декорации и частицы
+hero = humanoid(hair="brown", skin="peach", eye="black", coat="red",
+                coat_shade="darkpurple", pants="darkgray", pants_back="black",
+                boots="black", outline="black", hood=False)
+t = 1.25
+walking = anim_frame(hero["walk"], t, fps=8, loop=True)
+blinking = anim_frame(hero["idle"], t, fps=6, loop=True)
+hand_x, hand_y = hero["hand"]
+```
+
+Without a legend, `0–9` and `a–v` represent palette indices in base 32.
+A dot or space is transparent. Positive values of `squashed` compress the
+sprite vertically and negative ones stretch it. The walking cycle has four
+frames. The idle cycle includes a blink. The hand anchor is relative to the
+sprite's top-left corner.
+
+Start with 8–16 pixels for props, 12–24 for characters and two to four
+drawings per animation. Review the results on a contact sheet.
+
+## Canvas drawing
+
 ```python
-stars(c, t, n=60, seed=1, cols=("white","lightgray"), y_max=None)
-mountains(c, base_y, height, col, seed=0, scroll=0, rim=None)   # бесшовные, для параллакса
-hills(c, base_y, height, col, seed=0, scroll=0, rim=None)
-city(c, base_y, col, win_col=None, seed=0, scroll=0, t=0, min_h=15, max_h=60, lit=.25)
-clouds(c, t, col, shade=None, highlight=None, n=5, seed=3, y0=10, y1=60, speed=4, size=(10, 26))
-sea(c, y0, t, col, light=None, highlight=None, n=40)
-tree(c, x, base_y, h, trunk, leaves, shade=None, kind="pine|round", t=0)
-moon(c, x, y, r, col, dark_col=None, phase=0, halo=None)
-rain(c, t, col, n=120, speed=220, slant=.25, length=5, splash=None, ground=None)
+c = Canvas(mv.w, mv.h, mv.pal)
+c.clear("darkblue")
+c.vgradient(0, 110, ["darkblue", "purple", "pink"])
+c.px(18, 12, "white")
+c.rect(0, 110, 320, 70, "black", fill=True)
+c.line(0, 110, 319, 110, "orange", width=1)
+c.circ(212, 56, 14, "yellow", fill=True)
+c.ellipse(212, 82, 16, 3, "pink")
+points = [(14, 110), (33, 75), (53, 110)]
+c.poly(points, "black")
+c.blit(sprite, 70, 105, flip=False)
+c.blit_center(walking, 148, 110, flip=False)
+c.text("HOME", 160, 20, "white", align="center", scale=1, shadow="black", outline=None)
+
+mask = c.mask_poly(points) | c.mask_circle(212, 56, 15) | c.mask_rect(70, 80, 8, 30)
+c.dither_fill(mask, "yellow", 0.3)
+c.dither_rect(0, 109, 320, 2, "yellow", 0.2)
+c.glow(212, 56, 26, "yellow", strength=0.5)
+c.night(amount=0.8, lights=[(212, 56, 26)])
+c.tint_area(mask, factor=0.6, tint=(0, 0, 0), level=1)
+c.reflect(110, t, amp=1)
+c.fade(0.1, "white")
+c.iris(160, 90, 150, "black")
+c.shift(1, -1)
+c.quantize()
+```
+
+Use `"left"`, `"center"` or `"right"` for text alignment. Dithering accepts a
+level from 0 to 1 or a height-by-width array for a varying fill. Use it for
+mist, glows, gradients and fades. Call `reflect` after drawing everything
+above the waterline. Use `iris` to close the frame around a point, `shift`
+for screen shake and `quantize` to map pixels to palette colors.
+
+## Scenery and particles
+
+Use the calls that fit the scene. The scroll value is a camera offset in pixels.
+
+```python
+stars(c, t, n=60, seed=1, cols=("white", "lightgray"), y_max=78)
+moon(c, 220, 28, 12, "white", dark_col="darkblue", phase=0.3, halo=None)
+clouds(c, t, "gray", shade="darkgray", highlight="white", n=5, seed=3,
+       y0=10, y1=60, speed=4, size=(10, 26))
+mountains(c, 100, 42, "purple", seed=0, scroll=t * 2, rim="pink")
+hills(c, 112, 26, "darkpurple", seed=0, scroll=t * 3, rim=None)
+city(c, 126, "black", win_col="yellow", seed=0, scroll=t * 5, t=t,
+     min_h=15, max_h=60, lit=0.25)
+sea(c, 126, t, "darkblue", light="blue", highlight="white", n=40)
+tree(c, 60, 126, 28, "brown", "green", shade="darkgreen", kind="pine", t=t)
+rain(c, t, "blue", n=120, speed=220, slant=0.25, length=5, splash=None, ground=None)
 snow(c, t, cols=("white",), n=90, speed=18, drift=6)
-fireflies(c, t, col, glow_col=None, n=14, box=(x, y, w, h))
-fire(c, x, y, t, w=8, h=14, cols=(...))     # костёр/факел
-embers(c, t, cols, n=25, box=None)
-lightning(c, x, y0, y1, col="white", seed=0)
-dialog_box(c, text, t=None, cps=25, name=None)   # RPG-окно с печатью текста
+fireflies(c, t, "yellow", glow_col="orange", n=14, box=(0, 60, 320, 72))
+fire(c, 120, 126, t, w=8, h=14, cols=("white", "yellow", "orange", "red"))
+embers(c, t, ("yellow", "orange"), n=25, box=None)
+lightning(c, 48, 0, 99, col="white", seed=0)
+dialog_box(c, "LOOK UP!", t=t, cps=25, name="KEEPER")
 ```
 
-## Время и анимация
+Mountain ridges tile seamlessly for parallax. Use `kind="round"` for a
+round-canopied tree. The base of a campfire or torch flame is at the supplied
+coordinates. Passing `t` to `dialog_box` reveals text character by character.
+
+## Timing and animation
+
 ```python
-seg(t, a, b)          # прогресс 0..1 внутри окна [a, b]
-keys(t, [(0, 10), (2, 80), (3, 80)], ease=ease_in_out)   # ключевые кадры (числа/кортежи)
-lerp, clamp, ease_in, ease_out, ease_in_out, ease_back, bounce, pingpong(t, period)
-stepped(t, 12)        # «рывками», как на двойках
-ramp([cols], k)       # цвет по прогрессу (палитровое проявление)
-hrand(*keys)          # детерминированный random 0..1 (для мерцаний)
-typewriter(s, t, cps), wrap_text(s, max_w), text_width(s, scale)
+progress = seg(t, 0, 2)
+x = keys(t, [(0, 10), (2, 80), (3, 80)], ease=ease_in_out)
+pos = keys(t, [(0, (10, 20)), (2, (80, 50))])
+distance = lerp(10, 80, clamp(progress))
+clock = stepped(t, 12)
+swing = pingpong(t, 2.0)
+color = ramp(["darkblue", "indigo", "lightgray", "white"], progress)
+sparkle = hrand(7, int(t * 8))
+letters = typewriter("HELLO", t, 12)
+caption = wrap_text("A LONGER CAPTION", 90)
+pixels = text_width(caption, scale=1)
 ```
 
-## Звук: Song (чиптюн-синтезатор)
+`seg` maps a time interval to 0–1. Use `ease_in`, `ease_out`, `ease_in_out`,
+`ease_back` or `bounce` for keyframe interpolation. Use `stepped` to update
+at a lower frame rate and `hrand` for a repeatable value between 0 and 1.
+
+## Chiptune music and sound effects
+
 ```python
-s = Song(bpm=100, steps_per_beat=4)          # шаг = 1/16 ноты; такт = 16 шагов = 240/bpm сек
-s.track("C4 - E4 - G4 - . . | A4+C5+E5 - - -", wave="square", duty=.25, vol=.15,
-        octave=0, adsr=(a, d, s, r), vibrato=.006, start=0, end=None, loop=True, cutoff=None)
-#   нота | "-" держать | "." пауза | "C4+E4+G4" арпеджио-аккорд | "|" разделитель такта
-#   wave: square (duty .125/.25/.5), triangle (бас), saw, sine, noise
-s.drums("k . h . s . h . k k h . s . h o", vol=.3)      # k бочка, s снейр, h хэт, o открытый
-s.sfx(kind, at=сек, vol=.4)   # blip select jump coin powerup hit hurt step explosion thunder
-                              # whoosh laser door chime heartbeat
-s.ambience(kind, vol=.1, start=0, end=None, fade=1)    # rain wind sea hum crowd
-s.save_wav(path, duration)    # обычно не нужно: mv.render(audio=s) делает сам
+song = Song(bpm=100, steps_per_beat=4)
+song.track("C4 - E4 - G4 - . . | A4+C5+E5 - - -",
+           wave="square", duty=0.25, vol=0.15, octave=0,
+           adsr=(0.005, 0.08, 0.6, 0.04), vibrato=0.006,
+           start=0, end=None, loop=True, cutoff=None)
+song.drums("k . h . s . h . k k h . s . h o", vol=0.3)
+song.sfx("thunder", at=mv.scene_start("storm") + 1.0, vol=0.4)
+song.ambience("rain", vol=0.1, start=0, end=None, fade=1)
 ```
-Роли: мелодия — square .25/.125 vol .12–.18; бас — triangle vol .25–.35;
-гармония — арпеджио-аккорды square vol .04–.07 с `cutoff=2500`; барабаны .2–.35.
-Паттерны зацикливаются до конца фильма; последние 1.5 с музыка затухает.
-Синхронизация: `s.sfx("thunder", at=mv.scene_start("storm") + 1.0)`.
 
-Прогрессии: грусть Am–F–C–G; героика C–G–Am–F (130–150 bpm); тайна Dm–Bb–Gm–A;
-уют Cmaj7–Am7–Dm7–G7 (70–85 bpm, арпеджио); тревога — одна низкая нота + heartbeat.
+With four steps per beat, one step is a sixteenth note. A 4/4 bar spans
+16 steps, or 240 divided by the tempo in bpm, in seconds.
 
-## Имена цветов в разных палитрах
-Каждая палитра имеет свои имена (`PALETTES["endesga32"].names`). Общие имена
-(`black white gray darkgray lightgray red orange yellow gold green darkgreen blue
-darkblue navy sky cyan purple pink magenta brown peach skin sand cream ...`)
-работают с ЛЮБОЙ палитрой: если такого имени нет, берётся ближайший цвет палитры.
-Поэтому встроенные эффекты работают в любой палитре, но для точного контроля
-передавай имена/индексы именно своей палитры.
+- Write pitches as `C4`, `C#5` or `Eb3`. Use `-` to sustain a note, `.` for
+  a rest, `C4+E4+G4` for an arpeggiated chord and `|` to mark bars.
+- Choose `square`, `triangle`, `saw`, `sine` or `noise`. Try a square-wave
+  melody at 0.12–0.18 volume with a duty cycle of 0.125, 0.25 or 0.5.
+- For bass, try a triangle wave at 0.25–0.35. For harmony, try square-wave
+  arpeggios at 0.04–0.07 with `cutoff=2500`.
+- Drum tokens are `k` for kick, `s` for snare, `h` for closed hi-hat and
+  `o` for open hi-hat. Try a volume of 0.2–0.35.
+- Effects include `blip`, `select`, `jump`, `coin`, `powerup`, `hit`, `hurt`,
+  `step`, `explosion`, `thunder`, `whoosh`, `laser`, `door`, `chime` and `heartbeat`.
+- Ambient tracks include `rain`, `wind`, `sea`, `hum` and `crowd`.
+- Patterns loop by default. The soundtrack normally fades over the final
+  1.5 seconds.
+
+For a sad theme, try Am–F–C–G. For a heroic theme, use C–G–Am–F at
+130–150 bpm. Try Dm–B♭–Gm–A for mystery or arpeggiate Cmaj7–Am7–Dm7–G7 at
+70–85 bpm for warmth. A low sustained note and `heartbeat` build tension.
+
+## Preview and export
+
+```python
+mv.stills([1.5, 3.0, 5.2], "sheet.png", cols=3)
+mv.still(1.5, "frame.png")
+mv.render("out.mp4", audio=song, crf=16)
+mv.render("out.gif")
+song.save_wav("score.wav", duration)
+```
+
+MP4 rendering already handles the audio. Save a separate WAV only if needed.
+For a command-line script, replace the export block with the standard entry
+point. Pass a `Song` or a zero-argument function that returns one.
+
+```python
+if __name__ == "__main__":
+    main(mv, audio=song)
+```
+
+The available modes are `preview`, `stills 1,5,6`, `render`, `gif` and `wav`.
+An optional output directory comes last.
+
+## Color names
+
+Each palette has its own names. Inspect `PALETTES["endesga32"].names` to
+see one set. Common color names include `black`, `white`, `gray`, `darkgray`,
+`lightgray`, `red`, `orange`, `yellow`, `gold`, `green`, `darkgreen`, `blue`,
+`darkblue`, `navy`, `sky`, `cyan`, `purple`, `pink`, `magenta`, `brown`, `peach`,
+`skin`, `sand` and `cream`. When a common name is missing, the drawing helpers
+choose the nearest available color. For precise control, pass a name or index
+from the chosen palette.

@@ -1,12 +1,11 @@
 # pixel-art-video — a Claude skill for making pixel-art videos with code
 
-**English** · [Русский](README.ru.md)
+Claude can develop a story and turn it into a pixel-art video using Python.
+The bundled engine draws each frame and synthesizes 8-bit music and sound
+effects. Export an MP4 with sound or a silent animated GIF.
 
-This skill teaches Claude to come up with a story and turn it into a finished
-pixel-art clip (MP4 or GIF) with 8-bit music and sound effects. Everything is made
-with Python code: no image-generation models, no video editor, no pre-made assets.
+## Prompts to try
 
-Ask Claude, for example:
 - "make a pixel-art cartoon about a cat on a rooftop"
 - "come up with a story and make a 30-second video in the style of old games"
 - "a vertical Shorts clip: a robot finds a flower in a junkyard"
@@ -14,7 +13,7 @@ Ask Claude, for example:
 
 | Lighthouse (27 s) | Star (23 s) | Super Pixel (36 s) |
 |---|---|---|
-| ![](previews/lighthouse_preview.png) | ![](previews/star_cat_preview.png) | ![](previews/super_pixel_preview.png) |
+| ![Lighthouse storyboard](previews/lighthouse_preview.png) | ![Star storyboard](previews/star_cat_preview.png) | ![Super Pixel storyboard](previews/super_pixel_preview.png) |
 
 ## What's inside
 
@@ -33,18 +32,15 @@ pixel-art-video/
 └── previews/             preview images of the examples
 ```
 
-The skill's own documentation (`SKILL.md`, `references/`) is written in Russian;
-Claude reads it fine and answers in whatever language you write to it.
-
 ## Installation
 
-You need Python 3.10+ and a few packages:
+Use Python 3.10 or later and install the dependencies.
 
 ```bash
 pip install pillow numpy imageio imageio-ffmpeg scipy
 ```
 
-`imageio-ffmpeg` ships its own ffmpeg, so there's nothing else to install; `scipy` is optional.
+`imageio-ffmpeg` bundles FFmpeg. SciPy is optional.
 
 - **Claude Code:** unzip so that you get `~/.claude/skills/pixel-art-video/SKILL.md`
   (on Windows: `C:\Users\<name>\.claude\skills\pixel-art-video\SKILL.md`),
@@ -65,16 +61,17 @@ python lighthouse.py render out       # 1280×720 MP4 with sound
 python super_pixel.py gif out         # GIF
 ```
 
-Modes: `preview`, `stills 1.5,7,12`, `render`, `gif`, `wav`.
+Use `preview` for a 12-frame contact sheet, `stills 1.5,7,12` to choose timestamps,
+`render` for MP4, `gif` for animation or `wav` for the soundtrack alone.
 
 ## Credits
 
 Palettes from [Lospec](https://lospec.com/palette-list): PICO-8 (Lexaloffle),
 Sweetie 16 (GrafxKid), Endesga 32 (ENDESGA), SLSO8, NYX8, and the classic Game Boy palette.
-"Super Pixel" is an original platformer-style clip: its characters, graphics and music
-are original and not taken from any existing game.
+The characters, graphics and music in *Super Pixel* were created for this original
+platformer short.
 
 ## License
 
-[MIT](LICENSE): free to use, modify and share, including commercially,
-as long as the copyright notice is kept.
+The [MIT license](LICENSE) permits use, modification and sharing, including
+commercially. Keep the copyright and permission notices with the software.

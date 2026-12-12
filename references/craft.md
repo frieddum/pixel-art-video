@@ -1,92 +1,110 @@
-# Ремесло пиксель-арта для видео
+# Pixel art for video
 
-## Разрешение и масштаб
+## Resolution and scaling
 
-Рисуем в маленьком холсте, увеличиваем **целым** коэффициентом ближайшим соседом.
-Чётный масштаб = нет цветовых артефактов у H.264 (yuv420 делит цвет блоками 2×2).
+Draw on a small canvas and enlarge it by an **integer factor** using
+nearest-neighbor sampling. An even factor keeps the edges of each source
+pixel aligned with the 2×2 chroma blocks in H.264 video encoded as YUV 4:2:0.
+That helps prevent color bleeding along sharp edges.
 
-| Холст | scale | Выход | Когда |
+| Canvas | Scale | Output | Best fit |
 |---|---|---|---|
-| 320×180 | 4 / 6 | 1280×720 / 1920×1080 | по умолчанию, «16-бит» |
-| 256×144 | 5 (нечётн., допустимо) | 1280×720 | более крупные «8-бит» пиксели |
-| 480×270 | 4 | 1920×1080 | больше деталей, пиксели мельче |
-| 180×320 | 6 | 1080×1920 | вертикаль: Shorts / Reels / TikTok |
-| 128×128 | 6 | 768×768 | квадрат, PICO-8 эстетика |
+| 320×180 | 4 or 6 | 1280×720 or 1920×1080 | Default 16-bit look |
+| 256×144 | 5 | 1280×720 | Chunkier 8-bit pixels. The odd scale is an acceptable compromise. |
+| 480×270 | 4 | 1920×1080 | More detail and smaller pixels |
+| 180×320 | 6 | 1080×1920 | Vertical Shorts, Reels or TikTok |
+| 128×128 | 6 | 768×768 | Square frame with a PICO-8 feel |
 
-## Палитра
+## Palette
 
-- Одна палитра на ролик. Все цвета — только из неё (`Movie(strict_palette=True)`
-  принудительно квантует кадр, если используешь сторонние RGB).
-- `pico8` — яркая, универсальная. `sweetie16` — мягкая, современная. `endesga32` —
-  богатая, для сложных сцен. `slso8` — закаты, тёплая ностальгия. `nyx8` — ночь,
-  меланхолия. `gameboy` — 4 зелёных, ретро/хоррор.
-- **Hue shifting:** тени не просто темнее, а холоднее (к синему/фиолетовому), блики —
-  теплее (к жёлтому). `night()` и `tint_area()` делают это автоматически через `tint`.
-- Градиенты неба — только с дизерингом (`vgradient`), без плавных смесей.
+- Pick one palette for the entire film. If you also use custom RGB values,
+  `Movie(strict_palette=True)` maps the finished frame to the palette.
+- Try `pico8` for bright, versatile colors, `sweetie16` for a softer modern
+  look and `endesga32` for detailed scenes. Use `slso8` for warm sunsets,
+  `nyx8` for a melancholy night or `gameboy` for four shades of retro green.
+- Shift shadows toward blue or violet and highlights toward yellow.
+  Use the `tint` parameter of `night()` or `tint_area()` to guide the shift.
+- Build skies with dithered bands of color using `vgradient`.
 
-## Композиция и глубина
+## Composition and depth
 
-- 3–4 слоя: дальний фон (небо, светила), средний (горы/город, параллакс 0.2–0.4),
-  ближний (земля, герой, 1.0), передний (капли, листья, силуэты у края, 1.2–1.5).
-- Дальние слои — меньше контраста и ближе к цвету неба; ближние — темнее/контрастнее.
-- Горизонт на трети высоты, не посередине. Герой — на линии трети по ширине.
-- Параллакс: `mountains(..., scroll=cam_x*0.2)`, `city(..., scroll=cam_x*0.5)`.
+Use three or four layers. The sky and celestial objects sit farthest away.
+Move mountains and city silhouettes at about 0.2–0.4 times the camera speed.
+The ground and characters move at full speed. Passing drops, leaves and
+silhouettes near the edge can move at 1.2–1.5 times camera speed.
 
-## Читаемость
+Lower contrast and shift distant colors toward the sky. Give nearby objects
+darker shadows and stronger contrast. Try the horizon one third of the way
+down and place the character on a vertical third.
 
-- Главный герой в общем плане ≥ 16–24 px высотой, главный объект ≥ 30 px.
-  Если мелко — `sprite.scaled(2)` или отдельная сцена-крупный план (`.scaled(3)`).
-- Контурная обводка `outlined("black")` отделяет спрайт от фона.
-- Тест силуэта: если залить спрайт одним цветом (`silhouette`) — понятно, кто это?
-- Не ставь светлого героя на светлый фон: держи контраст значений (value).
+For parallax, start with `mountains(..., scroll=cam_x*0.2)` and
+`city(..., scroll=cam_x*0.5)`.
 
-## Движение
+## Readability
 
-- Видео 24 fps, а анимация спрайтов 6–12 fps (`anim_frame(frames, t, fps=8)`) —
-  «ретро-ощущение». Движение камеры/объектов можно плавным, но позиции всегда
-  округляются до целого пикселя (движок делает это сам).
-- Ходьба: 4 кадра (контакт–проход–контакт–проход). Скорость перемещения ≈
-  длина шага × fps анимации / 2, иначе ноги «скользят».
-- Принципы: упреждение (присесть перед прыжком), сжатие/растяжение, запаздывание
-  (волосы, плащ, фонарь на 1 кадр позже), easing (`ease_out`, `ease_back`, `keys`).
-- **Живой кадр:** в каждом кадре что-то движется — дождь, звёзды, вода, дым,
-  мерцание окон, моргание героя. Полностью статичный кадр > 1 с ощущается как зависание.
-- Не вращай и не масштабируй спрайты на дробные значения — рисуй отдельные кадры.
-  Масштаб только целый (`scaled(2)`), и лучше через монтажную склейку, а не «зум».
+- In a wide shot, aim for a character at least 16–24 pixels tall and a main
+  prop at least 30 pixels across. Try `sprite.scaled(2)` if either looks too
+  small. Cut to a separate scene at `sprite.scaled(3)` for a close-up.
+- Separate a sprite from the background with `sprite.outlined("black")`.
+- Try `sprite.silhouette("black")`. Can you recognize the character by shape
+  alone?
+- Check the contrast in brightness. A pale character needs a darker backdrop.
 
-## Свет и атмосфера
+## Motion
 
-- `night(amount, lights=[(x, y, r)])` — ночь с источниками света (фонарь, окно, костёр).
-- `glow(x, y, r, col, strength)` — ореол дизерингом. Сила 0.25–0.5; больше — «шум».
-- `dither_fill(mask_poly(...), col, 0.3)` — лучи прожекторов, туман, полупрозрачность.
-- Вспышка: `fade(k, "white")` на 2–6 кадров + `shift()` для тряски + sfx.
-- Отражение в воде: `reflect(y_горизонта, t)` после отрисовки всего, что выше воды.
-- Частицы на ярком фоне (салют на голубом небе) делай 2×2 px с тёмной обводкой
-  и цветом, контрастным фону, — иначе растворяются.
-- Погода: `rain`, `snow`, `fireflies`, `embers`, `fire`, `clouds`, `lightning`.
+- Export at 24 fps and cycle sprite drawings at 6–12 fps with
+  `anim_frame(frames, t, fps=8)`. The camera and objects can move smoothly.
+  The engine rounds screen positions to whole pixels.
+- Use four walk frames, alternating contact and passing poses for each foot.
+  To avoid foot sliding, start with a travel speed in pixels per second of
+  about half the step length in pixels times the animation frame rate.
+- Show a crouch before a jump. Squash and stretch on impact. Let hair, a
+  cloak or a lantern trail the body by a frame. Shape the timing with
+  `ease_out`, `ease_back` and `keys`.
+- Keep a window flickering, smoke drifting or a character blinking. One
+  second of complete stillness can look like stalled playback.
+- Draw intermediate poses by hand for rotations and size changes. Use integer
+  scaling such as `scaled(2)` on a cut.
 
-## Монтаж и переходы
+## Light and atmosphere
 
-- Склейка на действии лучше медленного перехода. Сцены 3–7 с.
-- `fade_in/fade_out` сцены — дизеринг-растворение (стиль старых консолей).
-- `iris(cx, cy, r)` — классическое «диафрагменное» закрытие к герою в финале.
-- Палитровое проявление текста/объекта: `ramp(["darkblue","indigo","lightgray","white"], k)`.
-- Letterbox (`mv.letterbox(14)`) — кинематографичность за 1 строку.
+- Place a lantern, a lit window or a campfire inside
+  `night(amount, lights=[(x, y, r)])`.
+- Add a dithered halo with `glow(x, y, r, col, strength)`. Start at 0.25–0.5.
+  Higher values can introduce distracting noise.
+- For a beam or patch of fog, use `dither_fill(mask_poly(...), col, 0.3)`.
+- Flash `fade(k, "white")` for 2–6 frames and add a camera shake with
+  `shift()` timed to a sound effect.
+- Draw everything above the waterline before calling `reflect(y_line, t)`.
+- On a bright background, give particles a dark outline and a contrasting
+  fill. Try 2×2 pixels for fireworks against a blue sky.
+- For weather and particles, use `rain`, `snow`, `fireflies`, `embers`,
+  `fire`, `clouds` and `lightning`.
 
-## Чего не делать
+## Editing and transitions
 
-- Сглаживание (антиалиасинг), размытие, нецелое масштабирование, поворот спрайтов.
-- Цвета вне палитры, градиенты без дизеринга.
-- «Дрожание» объектов из-за субпиксельных координат при медленном движении —
-  для очень медленных движений используй `stepped(t, 12)` или больше скорость.
-- Слишком плотный дизеринг-шум на всём кадре — это грязь; дизер только в переходах.
+- Cut on action. Start with scenes lasting 3–7 seconds.
+- Set `fade_in` and `fade_out` on a scene to get a retro dithered dissolve.
+- Close an iris around the character with `iris(cx, cy, r)`.
+- Reveal text or an object by stepping through a palette with
+  `ramp(["darkblue", "indigo", "lightgray", "white"], k)`.
+- Add cinematic bars with `mv.letterbox(14)`.
 
-## Чек-лист ревью превью (смотри contact sheet каждый раз)
+## Common pitfalls
 
-1. Главный объект/герой читается на уменьшенном превью?
-2. Каждая сцена отличается от предыдущей (свет, план, цвет)?
-3. Есть ли момент, где ничего не движется?
-4. Текст не обрезан, не наезжает на важное, читается на фоне (shadow/outline)?
-5. Нет ли «грязи»: лишнего дизеринга, случайных пикселей, мусора по краям при `shift`?
-6. Цвет первой и последней сцены передаёт эмоциональную дугу?
-7. Кульминация — самый яркий/контрастный кадр ролика?
+Avoid anti-aliasing, blur, fractional scaling and arbitrary sprite rotations.
+Check for stray colors and smooth gradients outside the palette. If a slow
+move jitters as it crosses pixel boundaries, try `stepped(t, 12)` or increase
+the speed. Keep dithering local to the light, gradient or transition.
+Dithering an entire frame too heavily can obscure the subject.
+
+## Review every contact sheet
+
+1. Can you recognize the subject at thumbnail size?
+2. Does each scene change the lighting, framing or color?
+3. Does anything freeze unintentionally?
+4. Is every title and caption legible, within the frame and clear of important
+   action? Would a shadow or outline help?
+5. Are there stray pixels, heavy dithering or exposed edges after `shift()`?
+6. Do the opening and closing colors convey the emotional arc?
+7. Does the climax have the strongest light or contrast?

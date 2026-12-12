@@ -1,5 +1,5 @@
 """
-<НАЗВАНИЕ> — <логлайн в одно предложение>.
+<TITLE> — <one-sentence logline>.
 
 Beats:
   1 <scene>  <dur>s  <what happens>
@@ -40,7 +40,7 @@ def opening(c, x):
 def ending(c, x):
     t = x.t
     c.clear("black")
-    c.text("КОНЕЦ", W // 2, H // 2 - 7, "white", align="center", scale=2)
+    c.text("THE END", W // 2, H // 2 - 7, "white", align="center", scale=2)
 
 
 def soundtrack():
